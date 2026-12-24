@@ -47,6 +47,27 @@ class ServisRezervacija {
     return new Rezervacija(upis.lastInsertRowid, igrac, datum, sat);
   }
 
+  otkazi(id, telefon, sada) {
+    const red = this.baza
+      .prepare(`
+        SELECT rezervacija.* FROM rezervacija
+        JOIN igrac ON igrac.id = rezervacija.igrac_id
+        WHERE rezervacija.id = ? AND igrac.telefon = ?
+      `)
+      .get(id, telefon);
+
+    if (!red) {
+      throw new Error("Rezervacija nije pronađena.");
+    }
+
+    const sati = (pocetakTermina(red.datum, red.sat) - sada) / (1000 * 60 * 60);
+    if (sati < 24) {
+      throw new Error("Termin može da se otkaže najkasnije 24 sata ranije.");
+    }
+
+    this.baza.prepare("DELETE FROM rezervacija WHERE id = ?").run(id);
+  }
+
   // pomocne metode
 
   proveriTermin(datum, sat, sada) {
