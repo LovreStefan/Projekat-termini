@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moje rezervacije</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <nav>
+    <a href="/">Zakazivanje</a>
+    <a href="rezervacije.html">Moje rezervacije</a>
+  </nav>
+
+  <h1>Moje rezervacije</h1>
+  <p>Termin možete da otkažete najkasnije 24 sata ranije.</p>
+
+  <p id="poruka"></p>
+
+  <form id="forma">
+    <label for="telefon">Telefon</label>
+    <input type="tel" id="telefon" placeholder="060 123 4567" required>
+    <button>Prikaži</button>
+  </form>
+
+  <table id="rezervacije"></table>
+
+  <script src="pomocne.js"></script>
+  <script src="rezervacije.js"></script>
+</body>
+</html>

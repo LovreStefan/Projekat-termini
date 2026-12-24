@@ -1,0 +1,81 @@
+body {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: #3b2314;
+  background-color: #fdf3ea;
+}
+
+nav {
+  padding: 12px 15px;
+  margin: -20px -20px 20px;
+  background-color: #5c3317;
+}
+
+nav a {
+  margin-right: 20px;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+h1 {
+  color: #d35400;
+}
+
+form {
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  margin: 10px 0 5px;
+}
+
+input {
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid #b07a52;
+}
+
+button {
+  padding: 8px 14px;
+  font-size: 16px;
+  color: white;
+  background-color: #e67e22;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #d35400;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+td {
+  height: 50px;
+  padding: 0 10px;
+  border-bottom: 1px solid #e8c9ad;
+}
+
+td:last-child {
+  text-align: right;
+  color: #8b5a3c;
+}
+
+.poruka {
+  padding: 10px;
+  background-color: #dff0d8;
+}
+
+.greska {
+  padding: 10px;
+  background-color: #f8d7da;
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termini za košarku</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <nav>
+    <a href="/">Zakazivanje</a>
+    <a href="rezervacije.html">Moje rezervacije</a>
+  </nav>
+
+  <h1>Termini za košarku</h1>
+  <p>Termin traje sat vremena i košta <span id="cena"></span> din.</p>
+
+  <p id="poruka"></p>
+
+  <label for="datum">Datum</label>
+  <input type="date" id="datum">
+
+  <label for="ime">Ime</label>
+  <input type="text" id="ime">
+
+  <label for="telefon">Telefon</label>
+  <input type="tel" id="telefon" placeholder="060 123 4567">
+
+  <h2 id="naslov-dana"></h2>
+  <table id="termini"></table>
+
+  <script src="pomocne.js"></script>
+  <script src="zakazivanje.js"></script>
+</body>
+</html>

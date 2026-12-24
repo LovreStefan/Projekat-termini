@@ -65,6 +65,19 @@ class ServisRezervacija {
     this.baza.prepare("DELETE FROM rezervacija WHERE id = ?").run(id);
   }
 
+  slobodniTermini(datum, sada) {
+    const zauzeti = this.zauzetiSati(datum);
+    const termini = [];
+
+    for (let sat = OTVARANJE; sat < ZATVARANJE; sat++) {
+      if (pocetakTermina(datum, sat) > sada) {
+        termini.push({ sat: sat, slobodan: !zauzeti.includes(sat) });
+      }
+    }
+
+    return termini;
+  }
+
   rezervacijeIgraca(telefon) {
     const redovi = this.baza
       .prepare(`
@@ -80,8 +93,6 @@ class ServisRezervacija {
       return new Rezervacija(red.id, igrac, red.datum, red.sat);
     });
   }
-
-
 
   proveriTermin(datum, sat, sada) {
     if (sat < OTVARANJE || sat >= ZATVARANJE) {
