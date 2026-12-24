@@ -1,6 +1,5 @@
 const CENA = 2500;
 
-// od "2026-12-19" i 18 pravi datum 19.12.2026. u 18h
 function pocetakTermina(datum, sat) {
   return new Date(datum + "T" + sat + ":00");
 }
