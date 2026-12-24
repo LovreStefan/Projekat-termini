@@ -2,6 +2,7 @@ const CENA = 2500;
 const OTVARANJE = 10;
 const ZATVARANJE = 20;
 
+// od "2026-12-19" i 18 pravi datum 19.12.2026. u 18h
 function pocetakTermina(datum, sat) {
   return new Date(datum + "T" + sat + ":00");
 }
@@ -34,11 +35,7 @@ class ServisRezervacija {
 
   zakazi(ime, telefon, datum, sat, sada) {
     this.proveriTermin(datum, sat, sada);
-
-    const zauzet = this.baza
-      .prepare("SELECT id FROM rezervacija WHERE datum = ? AND sat = ?")
-      .get(datum, sat);
-    if (zauzet) {
+    if (this.zauzetiSati(datum).includes(sat)) {
       throw new Error("Termin je zauzet.");
     }
 
@@ -59,6 +56,11 @@ class ServisRezervacija {
     if (pocetakTermina(datum, sat) <= sada) {
       throw new Error("Termin je već počeo ili je prošao.");
     }
+  }
+
+  zauzetiSati(datum) {
+    const redovi = this.baza.prepare("SELECT sat FROM rezervacija WHERE datum = ?").all(datum);
+    return redovi.map((red) => red.sat);
   }
 
   // ako igrac vec postoji ne upisuje ga ponovo
