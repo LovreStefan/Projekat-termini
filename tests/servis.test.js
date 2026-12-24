@@ -27,3 +27,9 @@ test("ne moze da se zakaze van radnog vremena ni termin koji je prosao", () => {
   // danas u 12h je vec pocelo
   expect(() => servis.zakazi("Marko", "0601111111", "2026-12-18", 12, sada)).toThrow("već počeo");
 });
+
+test("ne moze da se zakaze zauzet termin", () => {
+  servis.zakazi("Marko", "0601111111", sutra, 18, sada);
+
+  expect(() => servis.zakazi("Jovan", "0602222222", sutra, 18, sada)).toThrow("Termin je zauzet");
+});
