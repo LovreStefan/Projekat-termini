@@ -26,6 +26,11 @@ class Rezervacija {
   pocetak() {
     return pocetakTermina(this.datum, this.sat);
   }
+
+  mozeDaSeOtkaze(sada) {
+    const sati = (this.pocetak() - sada) / (1000 * 60 * 60);
+    return sati >= 24;
+  }
 }
 
 class ServisRezervacija {
@@ -48,27 +53,35 @@ class ServisRezervacija {
   }
 
   otkazi(id, telefon, sada) {
-    const red = this.baza
-      .prepare(`
-        SELECT rezervacija.* FROM rezervacija
-        JOIN igrac ON igrac.id = rezervacija.igrac_id
-        WHERE rezervacija.id = ? AND igrac.telefon = ?
-      `)
-      .get(id, telefon);
+    const rezervacija = this.rezervacijeIgraca(telefon).find((r) => r.id === id);
 
-    if (!red) {
+    if (!rezervacija) {
       throw new Error("Rezervacija nije pronađena.");
     }
-
-    const sati = (pocetakTermina(red.datum, red.sat) - sada) / (1000 * 60 * 60);
-    if (sati < 24) {
+    if (!rezervacija.mozeDaSeOtkaze(sada)) {
       throw new Error("Termin može da se otkaže najkasnije 24 sata ranije.");
     }
 
     this.baza.prepare("DELETE FROM rezervacija WHERE id = ?").run(id);
   }
 
-  // pomocne metode
+  rezervacijeIgraca(telefon) {
+    const redovi = this.baza
+      .prepare(`
+        SELECT rezervacija.*, igrac.ime, igrac.telefon FROM rezervacija
+        JOIN igrac ON igrac.id = rezervacija.igrac_id
+        WHERE igrac.telefon = ?
+        ORDER BY datum, sat
+      `)
+      .all(telefon);
+
+    return redovi.map((red) => {
+      const igrac = new Igrac(red.igrac_id, red.ime, red.telefon);
+      return new Rezervacija(red.id, igrac, red.datum, red.sat);
+    });
+  }
+
+
 
   proveriTermin(datum, sat, sada) {
     if (sat < OTVARANJE || sat >= ZATVARANJE) {
