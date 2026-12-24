@@ -1,5 +1,8 @@
 const CENA = 2500;
+const OTVARANJE = 10;
+const ZATVARANJE = 20;
 
+// od "2026-12-19" i 18 pravi datum 19.12.2026. u 18h
 function pocetakTermina(datum, sat) {
   return new Date(datum + "T" + sat + ":00");
 }
@@ -31,25 +34,36 @@ class ServisRezervacija {
   }
 
   zakazi(ime, telefon, datum, sat, sada) {
-    if (sat < 10 || sat >= 20) {
-      throw new Error("Radno vreme je od 10 do 20h.");
-    }
-    if (pocetakTermina(datum, sat) <= sada) {
-      throw new Error("Termin je već počeo ili je prošao.");
-    }
+    this.proveriTermin(datum, sat, sada);
 
-    let red = this.baza.prepare("SELECT * FROM igrac WHERE telefon = ?").get(telefon);
-    if (!red) {
-      this.baza.prepare("INSERT INTO igrac (ime, telefon) VALUES (?, ?)").run(ime, telefon);
-      red = this.baza.prepare("SELECT * FROM igrac WHERE telefon = ?").get(telefon);
-    }
-    const igrac = new Igrac(red.id, red.ime, red.telefon);
-
+    const igrac = this.nadjiIgraca(ime, telefon);
     const upis = this.baza
       .prepare("INSERT INTO rezervacija (igrac_id, datum, sat) VALUES (?, ?, ?)")
       .run(igrac.id, datum, sat);
 
     return new Rezervacija(upis.lastInsertRowid, igrac, datum, sat);
+  }
+
+  // pomocne metode
+
+  proveriTermin(datum, sat, sada) {
+    if (sat < OTVARANJE || sat >= ZATVARANJE) {
+      throw new Error("Radno vreme je od " + OTVARANJE + " do " + ZATVARANJE + "h.");
+    }
+    if (pocetakTermina(datum, sat) <= sada) {
+      throw new Error("Termin je već počeo ili je prošao.");
+    }
+  }
+
+  // ako igrac vec postoji ne upisuje ga ponovo
+  nadjiIgraca(ime, telefon) {
+    const red = this.baza.prepare("SELECT * FROM igrac WHERE telefon = ?").get(telefon);
+    if (red) {
+      return new Igrac(red.id, red.ime, red.telefon);
+    }
+
+    const upis = this.baza.prepare("INSERT INTO igrac (ime, telefon) VALUES (?, ?)").run(ime, telefon);
+    return new Igrac(upis.lastInsertRowid, ime, telefon);
   }
 }
 
