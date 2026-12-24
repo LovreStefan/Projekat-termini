@@ -33,3 +33,21 @@ test("ne moze da se zakaze zauzet termin", () => {
 
   expect(() => servis.zakazi("Jovan", "0602222222", sutra, 18, sada)).toThrow("Termin je zauzet");
 });
+
+test("ne moze da se otkaze tudja rezervacija", () => {
+  const rezervacija = servis.zakazi("Marko", "0601111111", sutra, 18, sada);
+
+  expect(() => servis.otkazi(rezervacija.id, "0602222222", sada)).toThrow("nije pronađena");
+});
+
+test("termin se otkazuje najkasnije 24 sata ranije", () => {
+  const rezervacija = servis.zakazi("Marko", "0601111111", sutra, 18, sada);
+  const pre23sata = new Date("2026-12-18T19:00");
+  const pre24sata = new Date("2026-12-18T18:00");
+
+  expect(() => servis.otkazi(rezervacija.id, "0601111111", pre23sata)).toThrow("24 sata");
+
+  // na vreme, pa je termin opet slobodan
+  servis.otkazi(rezervacija.id, "0601111111", pre24sata);
+  expect(servis.zakazi("Jovan", "0602222222", sutra, 18, sada).sat).toBe(18);
+});
